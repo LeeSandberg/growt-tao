@@ -1,0 +1,37 @@
+# Kubernetes sidecar for Growt auditing alongside TAO FTMS
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tao-with-growt-audit
+  labels:
+    app: tao-growt
+spec:
+  containers:
+    # TAO FTMS container (primary)
+    - name: tao
+      image: nvcr.io/nvidia/tao/tao-toolkit:latest
+      ports:
+        - containerPort: 8000
+      volumeMounts:
+        - name: shared-models
+          mountPath: /models
+
+    # Growt audit sidecar
+    - name: growt-audit
+      image: python:3.11-slim
+      command: ["python", "-m", "growt_tao.sidecar"]
+      env:
+        - name: GROWT_API_URL
+          value: "https://api.transferoracle.ai"
+        - name: TAO_URL
+          value: "http://localhost:8000"
+        - name: POLL_INTERVAL
+          value: "60"
+      volumeMounts:
+        - name: shared-models
+          mountPath: /models
+          readOnly: true
+
+  volumes:
+    - name: shared-models
+      emptyDir: {}

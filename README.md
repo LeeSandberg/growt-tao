@@ -1,0 +1,51 @@
+# growt-tao
+
+**Growt audit integration for [NVIDIA TAO Toolkit](https://developer.nvidia.com/tao-toolkit) pipelines** — validate before you ship.
+
+[![License: MPL-2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](https://opensource.org/licenses/MPL-2.0)
+
+> "TAO trains. Growt validates before you deploy."
+
+## What is this?
+
+Orchestrator that wraps TAO training with Growt structural auditing. After training completes, automatically downloads the ONNX model, extracts features, and audits before allowing export.
+
+## Install
+
+```bash
+pip install growt-tao
+# With ONNX feature extraction:
+pip install growt-tao[onnx]
+```
+
+## Quick Start
+
+```python
+from growt_tao import TaoGrowtOrchestrator
+
+orch = TaoGrowtOrchestrator(
+    tao_url="http://localhost:8000",
+    growt_url="http://your-growt-api:8000",
+    growt_api_key="your-key",
+)
+
+job_id, audit, metrics = orch.train_and_audit(
+    model_config={"model": "classification", ...},
+    calibration_data=np.load("calib.npy"),
+    calibration_labels=[0, 1, 2, ...],
+)
+
+if audit.safe_to_deploy:
+    orch.export_if_safe(job_id, audit)
+```
+
+## Features
+
+- Auto-downloads TAO model checkpoint as ONNX
+- Extracts features via onnxruntime (no TAO dependency for extraction)
+- Knows TAO architectures: DetectNet, Classification, EfficientDet, YOLOv4, SegFormer, UNet
+- WandB integration for logging audit results
+
+## License
+
+[MPL-2.0](LICENSE)

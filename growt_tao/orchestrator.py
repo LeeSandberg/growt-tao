@@ -88,6 +88,10 @@ class TaoGrowtOrchestrator:
 
         if self.fail_on_red_flag and audit.diagnosis == "RED_FLAG":
             logger.error("[Growt] Model BLOCKED — RED_FLAG. Not exporting.")
+            raise RuntimeError(
+                f"[Growt] TAO model {job_id} flagged as RED_FLAG — unsafe to deploy.\n"
+                f"{audit.report}"
+            )
 
         return job_id, audit, metrics
 
